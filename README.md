@@ -1,5 +1,7 @@
 # 2D Capacitance Solver
 
+[2026 headless solver, field plots and SPICE validation](STUDY.md)
+
 ## Overview
 
 The 2D Capacitance Solver is an open-source project designed to solve 2D capacitance problems using a custom mathematical engine. It includes a backend for performing calculations and a frontend for user interaction, following the Model-View-Controller (MVC) architecture. This tool is ideal for educational and research purposes in the field of electrical engineering and physics.
