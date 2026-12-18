@@ -1,0 +1,240 @@
+[
+  {
+    "key": "2",
+    "gap": 2,
+    "guard": false,
+    "mutual": 231.76392,
+    "ground": 74.12146
+  },
+  {
+    "key": "3",
+    "gap": 3,
+    "guard": false,
+    "mutual": 165.10039,
+    "ground": 75.39511
+  },
+  {
+    "key": "4",
+    "gap": 4,
+    "guard": false,
+    "mutual": 130.05642,
+    "ground": 76.64026
+  },
+  {
+    "key": "5",
+    "gap": 5,
+    "guard": false,
+    "mutual": 108.02107,
+    "ground": 77.85799
+  },
+  {
+    "key": "6",
+    "gap": 6,
+    "guard": false,
+    "mutual": 92.66738,
+    "ground": 79.04857
+  },
+  {
+    "key": "7",
+    "gap": 7,
+    "guard": false,
+    "mutual": 81.23235,
+    "ground": 80.21159
+  },
+  {
+    "key": "8",
+    "gap": 8,
+    "guard": false,
+    "mutual": 72.3093,
+    "ground": 81.34622
+  },
+  {
+    "key": "9",
+    "gap": 9,
+    "guard": false,
+    "mutual": 65.10302,
+    "ground": 82.45142
+  },
+  {
+    "key": "10",
+    "gap": 10,
+    "guard": false,
+    "mutual": 59.1283,
+    "ground": 83.52614
+  },
+  {
+    "key": "11",
+    "gap": 11,
+    "guard": false,
+    "mutual": 54.0713,
+    "ground": 84.56935
+  },
+  {
+    "key": "12",
+    "gap": 12,
+    "guard": false,
+    "mutual": 49.71946,
+    "ground": 85.58015
+  },
+  {
+    "key": "13",
+    "gap": 13,
+    "guard": false,
+    "mutual": 45.92332,
+    "ground": 86.55774
+  },
+  {
+    "key": "14",
+    "gap": 14,
+    "guard": false,
+    "mutual": 42.57452,
+    "ground": 87.50144
+  },
+  {
+    "key": "15",
+    "gap": 15,
+    "guard": false,
+    "mutual": 39.5924,
+    "ground": 88.41067
+  },
+  {
+    "key": "16",
+    "gap": 16,
+    "guard": false,
+    "mutual": 36.91556,
+    "ground": 89.28497
+  },
+  {
+    "key": "17",
+    "gap": 17,
+    "guard": false,
+    "mutual": 34.49638,
+    "ground": 90.12397
+  },
+  {
+    "key": "18",
+    "gap": 18,
+    "guard": false,
+    "mutual": 32.29727,
+    "ground": 90.92736
+  },
+  {
+    "key": "19",
+    "gap": 19,
+    "guard": false,
+    "mutual": 30.28811,
+    "ground": 91.69491
+  },
+  {
+    "key": "20",
+    "gap": 20,
+    "guard": false,
+    "mutual": 28.44445,
+    "ground": 92.42647
+  },
+  {
+    "key": "6-g",
+    "gap": 6,
+    "guard": true,
+    "mutual": 14.46762,
+    "ground": 479.28886
+  },
+  {
+    "key": "7-g",
+    "gap": 7,
+    "guard": true,
+    "mutual": 13.26373,
+    "ground": 355.95304
+  },
+  {
+    "key": "8-g",
+    "gap": 8,
+    "guard": true,
+    "mutual": 12.21433,
+    "ground": 293.30453
+  },
+  {
+    "key": "9-g",
+    "gap": 9,
+    "guard": true,
+    "mutual": 11.28923,
+    "ground": 255.2085
+  },
+  {
+    "key": "10-g",
+    "gap": 10,
+    "guard": true,
+    "mutual": 10.46627,
+    "ground": 229.51879
+  },
+  {
+    "key": "11-g",
+    "gap": 11,
+    "guard": true,
+    "mutual": 9.72869,
+    "ground": 210.98742
+  },
+  {
+    "key": "12-g",
+    "gap": 12,
+    "guard": true,
+    "mutual": 9.06348,
+    "ground": 196.96984
+  },
+  {
+    "key": "13-g",
+    "gap": 13,
+    "guard": true,
+    "mutual": 8.46033,
+    "ground": 185.98581
+  },
+  {
+    "key": "14-g",
+    "gap": 14,
+    "guard": true,
+    "mutual": 7.91091,
+    "ground": 177.14074
+  },
+  {
+    "key": "15-g",
+    "gap": 15,
+    "guard": true,
+    "mutual": 7.40841,
+    "ground": 169.86141
+  },
+  {
+    "key": "16-g",
+    "gap": 16,
+    "guard": true,
+    "mutual": 6.94715,
+    "ground": 163.76304
+  },
+  {
+    "key": "17-g",
+    "gap": 17,
+    "guard": true,
+    "mutual": 6.52241,
+    "ground": 158.57751
+  },
+  {
+    "key": "18-g",
+    "gap": 18,
+    "guard": true,
+    "mutual": 6.13017,
+    "ground": 154.11202
+  },
+  {
+    "key": "19-g",
+    "gap": 19,
+    "guard": true,
+    "mutual": 5.767,
+    "ground": 150.22428
+  },
+  {
+    "key": "20-g",
+    "gap": 20,
+    "guard": true,
+    "mutual": 5.42998,
+    "ground": 146.80685
+  }
+]

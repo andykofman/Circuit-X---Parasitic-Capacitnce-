@@ -1,0 +1,589 @@
+---
+import fields from '@lib/fields.json';
+const url = (path: string) => path;
+const solverSource = 'https://github.com/andykofman/Circuit-X---Parasitic-Capacitnce-';
+---
+
+<section id="simulation" class="lab-study" data-dir={url('/fields/grid/')}>
+  <p class="sponsor">Independent study · December 2026</p>
+  <h2>Can a shield make things worse?</h2>
+  <p>
+    Two wires on a chip can affect each other even when they never touch. I put a strip of metal between
+    them. Choose Grounded to connect it to ground, then Floating to disconnect it without moving it.
+  </p>
+  <div class="instrument">
+    <div class="views" role="group" aria-label="View">
+      <button aria-pressed="true" id="cut">
+        Cutaway
+      </button>
+      <button aria-pressed="false" id="flat">
+        Voltage map
+      </button>
+      <button aria-pressed="false" id="surface">
+        Surface
+      </button>
+      <button id="reset">Reset</button>
+    </div>
+    <div class="stage">
+      <canvas
+        width="1440"
+        height="900"
+        tabindex="0"
+        aria-label="Cross section of two wires. Use arrow keys to rotate."
+      ></canvas>
+      <span id="probe" hidden></span>
+      <span id="loading" role="status">
+        Loading field…
+      </span>
+    </div>
+    <div class="scale" hidden>
+      <span>0 V</span>
+      <i></i>
+      <span>1 V</span>
+    </div>
+    <div id="reading">Drag to rotate. Arrows show the electric field.</div>
+    <div class="field-controls">
+      <div>
+        <div class="gap-label">
+          <label for="distance">Wire spacing</label>
+          <output for="distance">12 µm</output>
+        </div>
+        <input id="distance" type="range" min="2" max="20" step="1" value="12" />
+      </div>
+      <div>
+        <span id="configuration">Middle strip</span>
+        <div class="choices" role="group" aria-labelledby="configuration">
+          <button data-mode="bare" aria-pressed="true">
+            None
+          </button>
+          <button data-mode="ground" id="guard" aria-pressed="false">
+            Grounded
+          </button>
+          <button data-mode="float" aria-pressed="false">
+            Floating
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="measurements" aria-live="polite">
+      <div>
+        <span>Mutual capacitance</span>
+        <strong id="mutual">49.72 pF/m</strong>
+      </div>
+      <div>
+        <span>Left wire to ground</span>
+        <strong id="ground">85.58 pF/m</strong>
+      </div>
+      <p id="compare"></p>
+    </div>
+  </div>
+  <noscript>
+    <img src={url('/fields/cover.webp')} alt="Voltage surface at a 12 µm gap with a grounded guard" />
+    <p>Enable JavaScript to change the spacing.</p>
+  </noscript>
+  <p>
+    With the wires 12 micrometres apart, adding the guard cut their mutual capacitance by{' '}
+    <strong>81.8%</strong>. It also more than doubled the capacitance to ground, from 85.58 to 196.97
+    picofarads per metre.
+  </p>
+  <p>
+    When I disconnected the strip, charge could still move from one side of it to the other. The strip
+    settled at 0.456 V. The mutual capacitance rose to <strong>64.63 pF/m</strong>, about 30% higher than
+    without the strip.
+  </p>
+  <details>
+    <summary>Model assumptions, mesh refinement and runtime</summary>
+    <p>
+      The two 10 × 10 µm conductors sit inside a 100 × 60 µm region with relative permittivity 3.9. The
+      top and bottom are grounded and the sides are insulating. I solved 49 configurations on a 0.25 µm
+      mesh. The probe interpolates voltage on a 0.5 µm display grid. Field lines follow the negative
+      potential gradient. The middle strip is 4 µm wide. The cutaway extends the wires into the page to
+      show their shape. I solved the field in the front cross section only. The surface plot uses height
+      to show voltage. The arrows show field direction, and their spacing is illustrative. This model
+      ignores end effects.
+    </p>
+    <p>
+      For the floating case I treated the strip as a separate conductor with zero net charge. With the
+      left wire at 1 V and the right at 0 V, I solved for the strip voltage using the capacitance matrix.
+      I checked all 15 spacings by reconnecting the strip to ground in the matrix and comparing with the
+      original grounded solutions.
+    </p>
+    <table>
+      <caption>Unguarded pair · 12 µm gap</caption>
+      <thead>
+        <tr>
+          <th>Step (µm)</th>
+          <th>Nodes</th>
+          <th>Mutual (pF/m)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {fields.refinement.map((r) => (
+          <tr>
+            <td>{r.step}</td>
+            <td>{r.nodes.toLocaleString('en-US')}</td>
+            <td>{r.coupling.toFixed(3)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>
+      Refining the mesh from 0.25 to 0.125 µm changed the result by 0.14%. I also checked the solver
+      against analytical parallel-plate cases with uniform and layered dielectrics.
+    </p>
+    <p>
+      On a separate three-conductor benchmark with a 121 × 121 grid, reusing one sparse factorization
+      helped cut median extraction time from 712 ms to 81 ms over five runs on one machine. The largest
+      matrix difference was 0.21% of the largest original entry after normalizing for depth. The two
+      versions discretize the side boundaries differently.
+    </p>
+  </details>
+  <div class="buttons">
+    <a class="more" href={solverSource + '/blob/codex/solver-validation/STUDY.md'}>
+      Original two-wire and grounded cases ↗
+    </a>
+  </div>
+</section>
+<script>
+  import sweep from '@lib/sweep.json';
+  import floating from '@lib/floating.json';
+  import { drawSection, drawSurface, voltage } from '@lib/field-renderer';
+  import { cutaway, linesFor } from '@lib/field-cutaway';
+  const lab = document.querySelector<HTMLElement>('.lab-study')!;
+  const el = <T extends HTMLElement = HTMLElement>(q: string) => lab.querySelector<T>(q)!;
+  const canvas = el<HTMLCanvasElement>('canvas'),
+    ctx = canvas.getContext('2d')!;
+  const distance = el<HTMLInputElement>('#distance'),
+    probe = el('#probe'),
+    reading = el('#reading');
+  const modes = lab.querySelectorAll<HTMLButtonElement>('[data-mode]');
+  const views = ['cut', 'flat', 'surface'];
+  const cache = new Map<string, Uint16Array>();
+  let grid: Uint16Array | undefined,
+    view = 'cut',
+    mode = 'bare',
+    gap = 12,
+    seq = 0,
+    yaw = 0.46,
+    tilt = 0.48,
+    angle = -0.49,
+    px = 100,
+    py = 60;
+  function measure() {
+    if (!grid || view !== 'flat') return;
+    probe.hidden = false;
+    probe.style.left = px / 2 + '%';
+    probe.style.top = (1 - py / 120) * 100 + '%';
+    reading.textContent =
+      'x ' +
+      ((px - 100) / 2).toFixed(1) +
+      ' µm · y ' +
+      ((py - 60) / 2).toFixed(1) +
+      ' µm · ' +
+      voltage(grid, px, py).toFixed(3) +
+      ' V';
+  }
+  const instructions = {
+    cut: 'Drag to rotate. Arrows show the electric field.',
+    flat: 'Tap or use the arrow keys to measure voltage.',
+    surface: 'Height shows voltage. Drag to rotate.',
+  };
+  function render() {
+    if (!grid) return;
+    const width = 1440,
+      h = view === 'cut' ? (canvas.clientWidth < 530 ? 1080 : 740) : 864;
+    if (canvas.height !== h) {
+      canvas.height = h;
+      canvas.width = width;
+    }
+    if (view === 'cut') cutaway(ctx, grid, gap, mode, yaw, tilt);
+    else if (view === 'surface') drawSurface(ctx, grid, angle);
+    else drawSection(ctx, grid, gap, mode, linesFor(grid, gap, mode));
+  }
+  function setView(id: string) {
+    view = id;
+    for (const key of views) el('#' + key).setAttribute('aria-pressed', String(view === key));
+    el('.scale').hidden = view === 'cut';
+    probe.hidden = true;
+    canvas.style.cursor = view === 'flat' ? 'crosshair' : 'grab';
+    reading.textContent = instructions[id as keyof typeof instructions];
+    canvas.setAttribute(
+      'aria-label',
+      el('#' + view).textContent + '. ' + reading.textContent + ' Arrow keys also work.',
+    );
+    render();
+  }
+  async function update() {
+    const token = ++seq;
+    const bare = mode === 'bare';
+    const widened = !bare && +distance.value < 6;
+    distance.min = bare ? '2' : '6';
+    gap = +distance.value;
+    el('output').textContent = gap + ' µm';
+    distance.setAttribute('aria-valuetext', gap + ' micrometres');
+    modes.forEach((b) => b.setAttribute('aria-pressed', String(mode === b.dataset.mode)));
+    const base = sweep.find((r) => !r.guard && r.gap === gap)!;
+    const isolated = floating.find((r) => r.gap === gap);
+    const row = bare
+      ? base
+      : mode === 'float'
+        ? isolated!
+        : sweep.find((r) => r.guard && r.gap === gap)!;
+    el('#ground').textContent = row.ground.toFixed(2) + ' pF/m';
+    el('#mutual').textContent = row.mutual.toFixed(2) + ' pF/m';
+    const delta = 100 * (row.mutual / base.mutual - 1);
+    const relative =
+      Math.abs(delta).toFixed(1) +
+      '% ' +
+      (delta > 0 ? 'more' : 'less') +
+      ' coupling than with no strip.';
+    el('#compare').textContent =
+      (widened ? 'Gap widened to 6 µm to fit the strip. ' : '') +
+      (bare
+        ? gap < 6
+          ? 'The 4 µm strip needs a gap of at least 6 µm. Adding it will widen the gap.'
+          : 'Mutual capacitance measures how strongly the wires interact. A lower number means less coupling.'
+        : mode === 'float'
+          ? 'The disconnected strip sits at ' + isolated!.strip.toFixed(3) + ' V. That gives ' + relative
+          : 'The strip is held at 0 V. That gives ' + relative);
+    probe.hidden = true;
+    const msg = el('#loading');
+    grid = cache.get(row.key);
+    if (!grid) {
+      msg.hidden = false;
+      msg.textContent = 'Loading field…';
+      canvas.style.opacity = '.28';
+      try {
+        const response = await fetch(lab.dataset.dir + row.key + '.bin');
+        if (!response.ok) throw Error();
+        const buf = await response.arrayBuffer();
+        if (buf.byteLength !== 201 * 121 * 2) throw Error();
+        const next = new Uint16Array(buf);
+        cache.set(row.key, next);
+        if (seq !== token) return;
+        grid = next;
+      } catch {
+        if (seq === token) {
+          msg.textContent = 'Grid unavailable. Reset to retry.';
+          canvas.style.opacity = '0';
+          reading.textContent = '';
+        }
+        return;
+      }
+    }
+    msg.hidden = true;
+    canvas.style.opacity = '1';
+    setView(view);
+  }
+  distance.oninput = update;
+  modes.forEach(
+    (b) =>
+      (b.onclick = () => {
+        mode = b.dataset.mode!;
+        update();
+      }),
+  );
+  views.forEach((id) => (el('#' + id).onclick = () => setView(id)));
+  el('#reset').onclick = () => {
+    distance.value = '12';
+    mode = 'bare';
+    view = 'cut';
+    yaw = 0.46;
+    tilt = 0.48;
+    angle = -0.49;
+    px = 100;
+    py = 60;
+    update();
+  };
+  let startX = 0,
+    startY = 0,
+    prev = 0,
+    prevTilt = 0;
+  const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(max, x));
+  function orbit(a: number, b: number) {
+    if (view === 'cut') {
+      yaw = clamp(a, -0.89, 0.89);
+      tilt = clamp(b, 0.11, 0.83);
+    } else angle = a;
+    render();
+  }
+  function move(e: PointerEvent) {
+    if (view === 'flat') {
+      const r = canvas.getBoundingClientRect();
+      px = clamp(Math.round((200 * (e.clientX - r.left)) / r.width), 0, 200);
+      py = clamp(120 - Math.round((120 * (e.clientY - r.top)) / r.height), 0, 120);
+      measure();
+    } else if (canvas.hasPointerCapture(e.pointerId)) {
+      orbit(
+        prev + ((e.clientX - startX) / canvas.clientWidth) * (view === 'cut' ? 2.8 : 5),
+        prevTilt + (e.clientY - startY) / canvas.clientHeight,
+      );
+    }
+  }
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    startX = e.clientX;
+    startY = e.clientY;
+    prev = view === 'cut' ? yaw : angle;
+    prevTilt = tilt;
+    move(e);
+  };
+  canvas.onpointermove = move;
+  canvas.onkeydown = (e) => {
+    if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const d = ['ArrowRight', 'ArrowUp'].includes(e.key) ? 1 : -1,
+      vertical = ['ArrowUp', 'ArrowDown'].includes(e.key);
+    if (view === 'cut') orbit(yaw + (vertical ? 0 : d * 0.12), tilt + (vertical ? 0.08 * d : 0));
+    else if (view === 'surface') orbit(angle + d * 0.15, 0);
+    else {
+      if (vertical) py = clamp(py + d, 0, 120);
+      else px = clamp(px + d, 0, 200);
+      measure();
+    }
+  };
+  new ResizeObserver(render).observe(el('.stage'));
+  update();
+</script>
+<style>
+  .lab-study {
+    padding: 12px 0 40px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .lab-study .sponsor {
+    font: 13px var(--f-mono);
+    margin: 0 0 12px;
+  }
+  .lab-study h2 {
+    font-size: clamp(30px, 4vw, 44px);
+    font-style: italic;
+  }
+  .lab-study p:not(.sponsor) {
+    color: var(--c-ink-dim);
+    margin: 16px 0;
+  }
+  .instrument {
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 854px);
+    margin: 26px 0 32px;
+    --pad: clamp(12px, 2vw, 24px);
+    background: #142726;
+    color: #f9f5e9;
+    border-radius: 9px;
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .views,
+  .field-controls,
+  .measurements,
+  .gap-label,
+  .choices,
+  .scale {
+    display: flex;
+    align-items: center;
+  }
+  .views {
+    padding: 6px var(--pad);
+    gap: clamp(10px, 2vw, 26px);
+    background: #102120;
+  }
+  .instrument button {
+    background: transparent;
+    border: 0;
+    min-height: 42px;
+    font: inherit;
+    color: #bed1ca;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .views button[aria-pressed='true'] {
+    color: #ffb285;
+    border-bottom: 2px solid;
+  }
+  #reset {
+    margin-left: auto;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .stage {
+    position: relative;
+    background: #09191a;
+  }
+  canvas,
+  noscript img {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: pan-y;
+  }
+  #probe {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    background: #fff3;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px black;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  #loading {
+    position: absolute;
+    top: 45%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+  }
+  .scale {
+    gap: 10px;
+    padding: 5px var(--pad);
+    font-size: 13px;
+  }
+  .scale[hidden] {
+    display: none;
+  }
+  .scale i {
+    flex: 1;
+    height: 6px;
+    background: linear-gradient(
+      90deg,
+      #09111d,
+      #132e48,
+      #135b72,
+      #33949a,
+      #a7d1b5,
+      #f8e28f,
+      #fb9254,
+      #e54b2c,
+      #ffdfa3
+    );
+  }
+  #reading {
+    background: #102120;
+    color: #c6d7ce;
+    text-align: center;
+    font-size: 14px;
+    padding: 8px;
+  }
+  .field-controls,
+  .measurements {
+    padding: 16px var(--pad);
+    gap: 6%;
+    font-variant-numeric: tabular-nums;
+  }
+  .field-controls > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .gap-label {
+    justify-content: space-between;
+  }
+  output {
+    color: #ffb285;
+    font-weight: 600;
+  }
+  #distance {
+    width: 100%;
+    margin: 6px 0 0;
+    height: 40px;
+    display: block;
+    accent-color: #ffad7b;
+    cursor: pointer;
+  }
+  .choices {
+    background: #0c1b1a;
+    margin-top: 6px;
+    border-radius: 5px;
+  }
+  .choices button {
+    flex: 1;
+    padding: 0 5px;
+    font-size: 15px;
+    border-radius: 4px;
+  }
+  .choices button[aria-pressed='true'] {
+    background: #ffad7b;
+    color: #1a2421;
+    font-weight: 600;
+  }
+  .measurements {
+    border-top: 1px solid #ffffff26;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+  }
+  .measurements div {
+    flex: 1;
+    color: #ccdbd5;
+    font-size: 15px;
+  }
+  .measurements strong {
+    display: block;
+    color: #f8f4e8;
+    font-size: clamp(18px, 3vw, 29px);
+    font-weight: 500;
+  }
+  .lab-study #compare {
+    flex-basis: 100%;
+    margin: 12px 0 0;
+    color: #ffccaa;
+    min-height: 1.5em;
+  }
+  details {
+    padding: 16px 0;
+    border-block: 1px solid var(--c-line);
+    margin: 24px 0;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  table {
+    width: min(100%, 540px);
+    text-align: right;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  td,
+  th {
+    padding: 6px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  @media (max-width: 680px) {
+    .field-controls {
+      display: grid;
+      gap: 4px;
+      padding-block: 10px 15px;
+    }
+    .instrument {
+      font-size: 14px;
+    }
+    .views {
+      gap: 12px;
+      font-size: clamp(12px, 3.6vw, 14px);
+    }
+    #reading {
+      font-size: 12px;
+    }
+    .choices button {
+      font-size: 14px;
+    }
+    .measurements {
+      column-gap: 8px;
+      padding-top: 11px;
+    }
+    .measurements div {
+      font-size: 13px;
+    }
+    .measurements strong {
+      font-size: clamp(15px, 4.7vw, 22px);
+    }
+    .lab-study #compare {
+      min-height: 3em;
+    }
+  }
+</style>

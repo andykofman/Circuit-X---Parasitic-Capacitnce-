@@ -1,0 +1,122 @@
+[
+  {
+    "key": "6-f",
+    "gap": 6,
+    "guard": true,
+    "mutual": 214.46455,
+    "ground": 79.29501,
+    "strip": 0.490382
+  },
+  {
+    "key": "7-f",
+    "gap": 7,
+    "guard": true,
+    "mutual": 151.0036,
+    "ground": 80.4733,
+    "strip": 0.485158
+  },
+  {
+    "key": "8-f",
+    "gap": 8,
+    "guard": true,
+    "mutual": 118.05872,
+    "ground": 81.61574,
+    "strip": 0.479666
+  },
+  {
+    "key": "9-f",
+    "gap": 9,
+    "guard": true,
+    "mutual": 97.53218,
+    "ground": 82.72261,
+    "strip": 0.473931
+  },
+  {
+    "key": "10-f",
+    "gap": 10,
+    "guard": true,
+    "mutual": 83.32861,
+    "ground": 83.79411,
+    "strip": 0.46798
+  },
+  {
+    "key": "11-f",
+    "gap": 11,
+    "guard": true,
+    "mutual": 72.80718,
+    "ground": 84.83045,
+    "strip": 0.461836
+  },
+  {
+    "key": "12-f",
+    "gap": 12,
+    "guard": true,
+    "mutual": 64.63253,
+    "ground": 85.83175,
+    "strip": 0.455524
+  },
+  {
+    "key": "13-f",
+    "gap": 13,
+    "guard": true,
+    "mutual": 58.05419,
+    "ground": 86.79809,
+    "strip": 0.449064
+  },
+  {
+    "key": "14-f",
+    "gap": 14,
+    "guard": true,
+    "mutual": 52.61654,
+    "ground": 87.72949,
+    "strip": 0.442474
+  },
+  {
+    "key": "15-f",
+    "gap": 15,
+    "guard": true,
+    "mutual": 48.02614,
+    "ground": 88.62593,
+    "strip": 0.435774
+  },
+  {
+    "key": "16-f",
+    "gap": 16,
+    "guard": true,
+    "mutual": 44.085,
+    "ground": 89.48734,
+    "strip": 0.42898
+  },
+  {
+    "key": "17-f",
+    "gap": 17,
+    "guard": true,
+    "mutual": 40.65434,
+    "ground": 90.31365,
+    "strip": 0.422108
+  },
+  {
+    "key": "18-f",
+    "gap": 18,
+    "guard": true,
+    "mutual": 37.63381,
+    "ground": 91.10474,
+    "strip": 0.415173
+  },
+  {
+    "key": "19-f",
+    "gap": 19,
+    "guard": true,
+    "mutual": 34.94888,
+    "ground": 91.86053,
+    "strip": 0.408189
+  },
+  {
+    "key": "20-f",
+    "gap": 20,
+    "guard": true,
+    "mutual": 32.54294,
+    "ground": 92.58092,
+    "strip": 0.401168
+  }
+]
