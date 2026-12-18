@@ -1,4 +1,12 @@
-# 2D Capacitance Solver
+# 2D capacitance solver
+
+What happens if a metal shield between two wires loses its ground connection? Change the wire spacing and switch the strip between grounded and floating to compare the electric field and mutual capacitance.
+
+![Electric field around two conductors as the middle strip changes](demo/preview.gif)
+
+**[Run the field explorer](demo/README.md) · [Read the numerical study](STUDY.md)**
+
+The original project dates to April 2025. The headless study and browser visualizations are independent additions from December 2026.
 
 ## Overview
 
@@ -11,7 +19,7 @@ More details can be found in the documentation file.
 -------------
 ## Features
 
-- **Backend**: 
+- **Backend**:
   - Solves 2D capacitance problems using a custom mathematical engine.
   - Supports non-uniform grid generation.
   - Provides detailed logging for debugging and performance analysis.
@@ -33,7 +41,7 @@ More details can be found in the documentation file.
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/andykofman/2D-FieldSolver-for-Solving-ParasiticCapacitance
+   git clone https://github.com/andykofman/Circuit-X---Parasitic-Capacitnce-.git 2d-capacitance-solver
    cd 2d-capacitance-solver
    ```
 
@@ -53,8 +61,10 @@ More details can be found in the documentation file.
 ### Running the Application
 
 To start the application, run the following command:
-bash
+
+```bash
 python main.py
+```
 
 
 
@@ -108,7 +118,7 @@ Contributions are welcome! Please follow these steps to contribute:
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
 
 ## Acknowledgments
 
